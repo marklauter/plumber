@@ -38,6 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # NuGet trusted publishing (OIDC)
     steps:
     - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-dotnet
@@ -67,8 +68,15 @@ jobs:
         path: nuget/*
         retention-days: 30
 
+    - name: NuGet login (trusted publishing)
+      id: login
+      if: github.event_name == 'release'
+      uses: NuGet/login@v1
+      with:
+        user: mlauter
+
     - name: Publish to api.nuget.org
       if: github.event_name == 'release'
       env:
-        NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: dotnet nuget push nuget/*.nupkg --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
