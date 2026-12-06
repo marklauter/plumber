@@ -6,8 +6,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>The ASP.NET Core middleware-pipeline model, without the web host — for console apps, workers, AWS Lambda, Azure Functions, and queue consumers. Compose a request/response pipeline from delegate- and class-based middleware, built on the Microsoft.Extensions stack you already know: dependency injection, configuration, logging, per-request scoping, timeouts, and cancellation.</Description>
 		<Copyright>Copyright (c) 2024 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/Plumber</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/Plumber</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/plumber</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/plumber</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>middleware;middleware-pipeline;pipeline;plumber;chain-of-responsibility;dependency-injection;di;console;worker;background-service;serverless;aws-lambda;azure-functions;queue;request-handler;cancellation;timeout;dotnet;msl-armory</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>

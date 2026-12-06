@@ -6,8 +6,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>WebApplicationFactory-style integration testing for Plumber pipelines. PlumberApplicationFactory bootstraps your application's real builder and pipeline, then lets tests override services, configuration, and logging before the pipeline is built.</Description>
 		<Copyright>Copyright (c) 2024 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/Plumber</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/Plumber</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/plumber</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/plumber</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>middleware;pipeline;plumber;testing;integration-testing;integration-tests;test-host;test-fixture;webapplicationfactory;dependency-injection;dotnet;msl-armory</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>
