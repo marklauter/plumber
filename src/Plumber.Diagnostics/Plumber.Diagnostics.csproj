@@ -6,8 +6,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>OpenTelemetry tracing and metrics for the Plumber pipeline framework, with no OpenTelemetry SDK dependency: per-request spans and metrics are emitted through the in-box ActivitySource and Meter primitives, so you export to any backend — OTLP, Jaeger, Prometheus, or the console — with your own SDK setup. Configurable per-request enrichment.</Description>
 		<Copyright>Copyright (c) 2024 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/Plumber</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/Plumber</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/plumber</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/plumber</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>middleware;pipeline;plumber;opentelemetry;otel;observability;tracing;distributed-tracing;metrics;telemetry;instrumentation;monitoring;activitysource;meter;dotnet;msl-armory</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>

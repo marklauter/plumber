@@ -6,8 +6,8 @@
 		<Authors>Mark Lauter</Authors>
 		<Description>Serilog middleware for the Plumber pipeline framework: structured per-request logging through a Serilog DiagnosticContext, with configurable level, message template, and enrichment. Completion events carry the active trace's TraceId and SpanId, so logs correlate with your Plumber.Diagnostics spans.</Description>
 		<Copyright>Copyright (c) 2024 Mark Lauter</Copyright>
-		<PackageProjectUrl>https://github.com/marklauter/Plumber</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/marklauter/Plumber</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/msl-armory/plumber</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/msl-armory/plumber</RepositoryUrl>
 		<RepositoryType>git</RepositoryType>
 		<PackageTags>middleware;pipeline;plumber;serilog;logging;structured-logging;request-logging;diagnostic-context;observability;trace-correlation;dotnet;msl-armory</PackageTags>
 		<NeutralLanguage>en-US</NeutralLanguage>
