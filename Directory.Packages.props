@@ -39,7 +39,7 @@
 		<PackageVersion Include="coverlet.collector" Version="10.0.1" />
 		<PackageVersion Include="coverlet.msbuild" Version="10.1.1" />
 		<PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
-		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+		<PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.1" />
 		<PackageVersion Include="xunit.v3" Version="4.0.4" />
 		<!-- Granular xunit.v3 libs for the shared arch-test base (a class library, not an executable test project) -->
 		<PackageVersion Include="xunit.v3.extensibility.core" Version="4.0.4" />
