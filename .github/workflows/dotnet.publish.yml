@@ -1,6 +1,8 @@
 name: .NET Publish
 
 on:
+  schedule:
+    - cron: "0 9 * * 1"
   release:
     types: [published]
   workflow_dispatch:
@@ -18,7 +20,44 @@ permissions:
   contents: read
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+
+    - name: Resolve package version
+      id: plan
+      env:
+        EVENT: ${{ github.event_name }}
+        TAG: ${{ github.event.release.tag_name }}
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        case "$EVENT" in
+          release) version="${TAG#v}" ;;
+          workflow_dispatch) version="$INPUT_VERSION" ;;
+          schedule)
+            last=$(git tag --list --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
+            [ -n "$last" ] || { echo "::error::no release tag to bump"; exit 1; }
+            if git diff --quiet "$last" HEAD -- src Directory.Build.props Directory.Build.targets Directory.Packages.props global.json; then
+              echo "No package changes since $last"
+              exit 0
+            fi
+            IFS=. read -r major minor patch <<< "${last#v}"
+            version="$major.$minor.$((patch + 1))"
+            echo "tag=${last%%[0-9]*}$version" >> "$GITHUB_OUTPUT" ;;
+        esac
+        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::invalid version '$version' (event '$EVENT')"; exit 1; }
+        echo "Publishing version $version"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
   test:
+    needs: plan
+    if: needs.plan.outputs.version != ''
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
@@ -34,26 +73,16 @@ jobs:
       run: dotnet test -c Release --no-build
 
   publish:
-    needs: test
+    needs: [plan, test]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write # NuGet trusted publishing (OIDC)
+    env:
+      PACKAGE_VERSION: ${{ needs.plan.outputs.version }}
     steps:
     - uses: actions/checkout@v7
     - uses: ./.github/actions/setup-dotnet
-
-    - name: Resolve package version
-      env:
-        EVENT: ${{ github.event_name }}
-        TAG: ${{ github.event.release.tag_name }}
-        INPUT_VERSION: ${{ inputs.version }}
-      run: |
-        if [ "$EVENT" = "release" ]; then version="${TAG#v}"; else version="$INPUT_VERSION"; fi
-        [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] \
-          || { echo "::error::invalid version '$version' (event '$EVENT')"; exit 1; }
-        echo "Publishing version $version"
-        echo "PACKAGE_VERSION=$version" >> "$GITHUB_ENV"
 
     - name: Restore
       run: dotnet restore
@@ -70,13 +99,20 @@ jobs:
 
     - name: NuGet login (trusted publishing)
       id: login
-      if: github.event_name == 'release'
+      if: github.event_name != 'workflow_dispatch'
       uses: NuGet/login@v1
       with:
         user: mlauter
 
     - name: Publish to api.nuget.org
-      if: github.event_name == 'release'
+      if: github.event_name != 'workflow_dispatch'
       env:
         NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: dotnet nuget push nuget/*.nupkg --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
+
+    - name: Create release
+      if: github.event_name == 'schedule'
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ needs.plan.outputs.tag }}
+      run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
