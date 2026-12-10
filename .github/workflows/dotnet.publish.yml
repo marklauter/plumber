@@ -17,6 +17,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  RestoreLockedMode: true
+
 jobs:
   test:
     runs-on: ubuntu-latest

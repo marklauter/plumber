@@ -54,4 +54,7 @@
 		<Using Include="Xunit" />
 	</ItemGroup>
 
+	<PropertyGroup>
+		<RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+	</PropertyGroup>
 </Project>
