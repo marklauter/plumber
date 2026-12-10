@@ -43,12 +43,12 @@ jobs:
           schedule)
             last=$(git tag --list --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
             [ -n "$last" ] || { echo "::error::no release tag to bump"; exit 1; }
-            if git log --format=%an "$last"..HEAD -- src | grep -qvxF 'dependabot[bot]'; then
+            if git log --format=%an "$last"..HEAD -- src ':(exclude)src/**/packages.lock.json' | grep -qvxF 'dependabot[bot]'; then
               echo "::notice::src has changes since $last that need a manual release"
               exit 0
             fi
             shipped=$(grep -rhoP '<PackageReference Include="\K[^"]+(?="\s*/>)' src --include='*.csproj' | sort -u | sed 's/.*/Include="&"/')
-            if [ -z "$(git log --format=%h "$last"..HEAD -- src)" ] \
+            if [ -z "$(git log --format=%h "$last"..HEAD -- src ':(exclude)src/**/packages.lock.json')" ] \
               && ! { [ -n "$shipped" ] && git diff -U0 "$last" HEAD -- Directory.Packages.props | grep -E '^[+-][^+-]' | grep -qF "$shipped"; }; then
               echo "No shipped changes since $last"
               exit 0
