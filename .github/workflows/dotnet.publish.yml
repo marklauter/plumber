@@ -43,8 +43,14 @@ jobs:
           schedule)
             last=$(git tag --list --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -1)
             [ -n "$last" ] || { echo "::error::no release tag to bump"; exit 1; }
-            if git diff --quiet "$last" HEAD -- src Directory.Build.props Directory.Build.targets Directory.Packages.props global.json; then
-              echo "No package changes since $last"
+            if git log --format=%an "$last"..HEAD -- src | grep -qvxF 'dependabot[bot]'; then
+              echo "::notice::src has changes since $last that need a manual release"
+              exit 0
+            fi
+            shipped=$(grep -rhoP '<PackageReference Include="\K[^"]+(?="\s*/>)' src --include='*.csproj' | sort -u | sed 's/.*/Include="&"/')
+            if [ -z "$(git log --format=%h "$last"..HEAD -- src)" ] \
+              && ! { [ -n "$shipped" ] && git diff -U0 "$last" HEAD -- Directory.Packages.props | grep -E '^[+-][^+-]' | grep -qF "$shipped"; }; then
+              echo "No shipped changes since $last"
               exit 0
             fi
             IFS=. read -r major minor patch <<< "${last#v}"
@@ -76,7 +82,7 @@ jobs:
     needs: [plan, test]
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       id-token: write # NuGet trusted publishing (OIDC)
     env:
       PACKAGE_VERSION: ${{ needs.plan.outputs.version }}
@@ -110,9 +116,15 @@ jobs:
         NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
       run: dotnet nuget push nuget/*.nupkg --skip-duplicate -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
 
+  release:
+    needs: [plan, publish]
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
     - name: Create release
-      if: github.event_name == 'schedule'
       env:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ needs.plan.outputs.tag }}
-      run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+      run: gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "v${TAG#v}" --generate-notes
